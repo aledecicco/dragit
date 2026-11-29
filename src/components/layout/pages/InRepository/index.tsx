@@ -25,6 +25,11 @@ import { useUpstreamsSync } from '@/state/upstream'
 import { useCheckForUpdates } from '@/utils/behavior'
 import { cn } from '@/utils/styles'
 
+export const LEFT_COLUMN_ID = 'left-column'
+export const CENTER_COLUMN_ID = 'center-column'
+export const RIGHT_COLUMN_ID = 'right-column'
+export const WORKTREE_CHANGES_ID = 'worktree-changes'
+
 /**
  * Page that is displayed when a repository is open.
  */
@@ -49,7 +54,10 @@ const InRepositoryPage = () => {
 
   return (
     <>
-      <div className={cn('flex flex-row size-full min-w-0 min-h-0')}>
+      <div
+        id={LEFT_COLUMN_ID}
+        className={cn('flex flex-row size-full min-w-0 min-h-0')}
+      >
         {leftHidden && <LeftColumnRail />}
 
         <div
@@ -62,6 +70,7 @@ const InRepositoryPage = () => {
           <StashesList className={cn('max-h-45 overflow-hidden')} />
 
           <DropArea
+            id={WORKTREE_CHANGES_ID}
             acceptedTypes={['stash']}
             label={{
               stash: 'apply stash changes',
@@ -80,6 +89,7 @@ const InRepositoryPage = () => {
       </div>
 
       <div
+        id={CENTER_COLUMN_ID}
         className={cn('grid grid-rows-[max-content_1fr] gap-4 overflow-hidden')}
       >
         <CurrentDirectory className={cn('justify-self-center max-w-half')} />
@@ -94,7 +104,10 @@ const InRepositoryPage = () => {
         )}
       </div>
 
-      <div className={cn('flex flex-row size-full min-w-0 min-h-0')}>
+      <div
+        id={RIGHT_COLUMN_ID}
+        className={cn('flex flex-row size-full min-w-0 min-h-0')}
+      >
         <div
           className={cn(
             'flex-1 min-w-0 size-full',

@@ -26,8 +26,8 @@ import { Pagination } from '@/lib/Pagination'
 import { QueryList } from '@/lib/QueryList'
 import { useShortcutBinding } from '@/lib/Shortcuts/utils'
 import { triggerInteraction } from '@/state/actions'
-import { revealSideColumn } from '@/state/layout'
 import { useSelectedFile } from '@/state/file'
+import { revealSideColumn } from '@/state/layout'
 import {
   setNextPage,
   setPrevPage,
@@ -48,6 +48,8 @@ export const NOT_STAGED_FILE_TYPES = [
   'untracked',
   'unmerged',
 ] as const satisfies WorktreeFileType[]
+
+export const NOT_STAGED_CHANGES_ID = 'not-staged-changes'
 
 interface NotStagedWorktreeChangesProps extends ComponentProps<'div'> {}
 
@@ -96,6 +98,7 @@ const NotStagedWorktreeChanges = (props: NotStagedWorktreeChangesProps) => {
     >
       <DropArea
         {...propsWithCn(divProps, 'flex flex-col gap-y-1 overflow-hidden')}
+        id={NOT_STAGED_CHANGES_ID}
         acceptedTypes={['staged-files', 'index']}
         label={{
           'staged-files': 'unstage these changes',

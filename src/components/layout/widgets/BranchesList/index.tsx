@@ -37,6 +37,8 @@ import { BranchesListItem } from './BranchItem'
 import { TagsListItem } from './TagItem'
 import { useQueryItems } from './utils'
 
+export const BRANCHES_LIST_ID = 'branches-list'
+
 interface BranchesListProps extends ComponentProps<'div'> {}
 
 /**
@@ -99,6 +101,7 @@ const BranchesList = (props: BranchesListProps) => {
         divProps,
         'grid grid-rows-[max-content_1fr] overflow-hidden',
       )}
+      id={BRANCHES_LIST_ID}
       acceptedTypes={['commit', 'branch']}
       label={
         tabsHandler.selectedTab === 'tags'

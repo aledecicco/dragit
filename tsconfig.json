@@ -29,7 +29,8 @@
       "@/lib/*": ["./src/components/lib/*"],
       "@/state/*": ["./src/state/*"],
       "@/ui/*": ["./src/components/ui/*"],
-      "@/utils/*": ["./src/utils/*"]
+      "@/utils/*": ["./src/utils/*"],
+      "@demo/*": ["../dragit-demo/app/*"]
     }
   },
   "include": ["src"],
