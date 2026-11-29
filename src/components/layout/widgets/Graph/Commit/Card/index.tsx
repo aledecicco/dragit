@@ -81,7 +81,10 @@ const CurrentGraphCommitCardInner = (props: GraphCommitCardInnerProps) => {
   })
 
   return (
-    <ShortcutIndicator hotkey={settings.amendShortcut}>
+    <ShortcutIndicator
+      hotkey={settings.amendShortcut}
+      className={cn('size-full')}
+    >
       <GraphCommitCardInner
         commitInfo={commitInfo}
         commitType={commitType}

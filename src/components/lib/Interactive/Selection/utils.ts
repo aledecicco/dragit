@@ -18,14 +18,15 @@ export const classifyItemEvent = (
     return { kind: 'outside' }
   }
 
-  const itemIndex =
-    composite
-      ?.getState()
-      .renderedItems.findIndex((item) => item.element?.contains(target)) ?? -1
+  const item = composite
+    ?.getState()
+    .renderedItems.find((item) => item.element?.contains(target))
 
-  if (itemIndex === -1) {
+  if (!item) {
     return { kind: 'outside' }
   }
+
+  const itemIndex = Number(item.id)
 
   if (selectedItems.size > 1 && selectedItems.has(itemIndex)) {
     return { kind: 'multiSelection' }

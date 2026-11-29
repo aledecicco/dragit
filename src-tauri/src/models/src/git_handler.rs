@@ -334,7 +334,7 @@ pub trait GitHandler {
     fn continue_revert(&self, repo_path: &str) -> Result<(), GitError>;
 
     /// Merges the given reference into the current branch.
-    fn merge(&self, repo_path: &str, reference: &str) -> Result<(), GitError>;
+    fn merge(&self, repo_path: &str, reference: &str, is_squash: bool) -> Result<(), GitError>;
 
     /// Cherry-picks the given references, applying their changes to the current branch.
     fn cherry_pick(

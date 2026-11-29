@@ -9,6 +9,7 @@ import { pathMutationKey, useRepositoryMutation } from '../utils'
 
 interface MergeArgs {
   reference: RefName
+  isSquash: boolean
 }
 
 const mergeKey = (repoPath: string) =>
@@ -41,7 +42,7 @@ const useMakeMergeBranch = (): ((branch: BranchName) => Action) => {
       { key: 'file_operation' },
     ],
     run: async () => {
-      await merge.mutateAsync({ reference: branch })
+      await merge.mutateAsync({ reference: branch, isSquash: false })
     },
     Glyph: IconGitMerge,
     label: {
@@ -49,6 +50,33 @@ const useMakeMergeBranch = (): ((branch: BranchName) => Action) => {
       running: 'Merging',
       success: 'Merged',
       error: 'Merge failed',
+    },
+  })
+}
+
+const useMakeSquashBranch = (): ((branch: BranchName) => Action) => {
+  const merge = useRepositoryMutation(mergeMutation)
+
+  return (branch: BranchName): Action => ({
+    id: {
+      key: 'branch_operation',
+      operation: 'squash',
+      type: 'current',
+      branch,
+    },
+    blockedBy: [
+      { key: 'branch_operation', type: 'current' },
+      { key: 'file_operation' },
+    ],
+    run: async () => {
+      await merge.mutateAsync({ reference: branch, isSquash: true })
+    },
+    Glyph: IconGitMerge,
+    label: {
+      idle: 'Squash this branch',
+      running: 'Squashing',
+      success: 'Squashed',
+      error: 'Squash failed',
     },
   })
 }
@@ -65,7 +93,7 @@ const useMakeMergeTag = (): ((tag: TagName) => Action) => {
     },
     blockedBy: [{ key: 'branch_operation', type: 'current' }],
     run: async () => {
-      await merge.mutateAsync({ reference: tag })
+      await merge.mutateAsync({ reference: tag, isSquash: false })
     },
     Glyph: IconGitMerge,
     label: {
@@ -89,7 +117,7 @@ const useMakeMergeCommit = (): ((commit: CommitId) => Action) => {
     },
     blockedBy: [{ key: 'branch_operation', type: 'current' }],
     run: async () => {
-      await merge.mutateAsync({ reference: commit })
+      await merge.mutateAsync({ reference: commit, isSquash: false })
     },
     Glyph: IconGitMerge,
     label: {
@@ -103,6 +131,7 @@ const useMakeMergeCommit = (): ((commit: CommitId) => Action) => {
 
 export {
   useMakeMergeBranch,
+  useMakeSquashBranch,
   useMakeMergeTag,
   useMakeMergeCommit,
   mergeKey,

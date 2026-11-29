@@ -26,7 +26,7 @@ export const ANCHOR_ELEMENT_ID = 'commit_anchor'
 
 export const LAST_COMMIT_ELEMENT_ID = 'commit_last'
 
-const COMMIT_HEIGHT = 66
+const COMMIT_HEIGHT = 70
 
 interface GraphCommitProps extends ComponentProps<'div'> {
   /**
@@ -113,6 +113,7 @@ const GraphCommit = makeTracked<GraphCommitProps, HTMLDivElement>((props) => {
             distance={distance}
             commitType={commitType}
             isCurrent={isCurrent}
+            className={cn('size-full')}
           />
         </DropArea>
       ) : (

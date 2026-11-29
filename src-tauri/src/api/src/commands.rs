@@ -762,8 +762,9 @@ pub async fn merge(
     state: State<'_, AppState>,
     repo_path: &str,
     reference: &str,
+    is_squash: bool,
 ) -> Result<(), AppError> {
-    with_handler(&state, &|h| h.merge(repo_path, reference))
+    with_handler(&state, &|h| h.merge(repo_path, reference, is_squash))
 }
 
 /// Cherry-picks the given references into the current branch.

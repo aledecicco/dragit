@@ -735,6 +735,7 @@ impl GitHandler for CmdGit {
     ) -> Result<BranchDivergence, GitError> {
         let args = [
             "rev-list",
+            "--first-parent",
             "--left-right",
             "--count",
             &format!("{}...{}", branch, base_branch),
@@ -1052,8 +1053,16 @@ impl GitHandler for CmdGit {
         self.spawn_and_await(repo_path, ["revert", "--abort"])
     }
 
-    fn merge(&self, repo_path: &str, reference: &str) -> Result<(), GitError> {
-        self.spawn_and_await(repo_path, ["merge", reference])
+    fn merge(&self, repo_path: &str, reference: &str, is_squash: bool) -> Result<(), GitError> {
+        let mut args = vec!["merge"];
+
+        if is_squash {
+            args.push("--squash");
+        }
+
+        args.push(reference);
+
+        self.spawn_and_await(repo_path, args)
     }
 
     fn cherry_pick(

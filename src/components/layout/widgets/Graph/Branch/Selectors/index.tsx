@@ -72,7 +72,9 @@ const BranchSelectors = () => {
       <Toolbar className={cn('mx-1 col-start-2 row-start-1')}>
         <ToolbarItem
           {...switchBranches}
-          className={cn(currentReference && baseReference && 'pl-3 pr-2')}
+          className={cn(
+            currentReference && baseReference && 'pl-3 pr-2 rounded-r-none',
+          )}
           variant="filled"
           status="neutral"
           disabled={!currentReference || !baseReference}
@@ -84,7 +86,7 @@ const BranchSelectors = () => {
         {currentReference && baseReference && (
           <ToolbarItem
             {...compareTwoInteraction(currentReference, baseReference)}
-            className={cn('pl-2 pr-3')}
+            className={cn('pl-2 pr-3 rounded-l-none')}
             variant="filled"
             status="neutral"
             size="md"

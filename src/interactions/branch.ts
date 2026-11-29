@@ -12,7 +12,7 @@ import {
   useMakeDeleteBranch,
 } from '@/api/mutations/deleteBranches'
 import { useMakeFastForwardBranch } from '@/api/mutations/fastForwardBranch'
-import { useMakeMergeBranch } from '@/api/mutations/merge'
+import { useMakeMergeBranch, useMakeSquashBranch } from '@/api/mutations/merge'
 import {
   useMakePullBranch,
   useMakeRebaseBranch,
@@ -152,6 +152,22 @@ export const useMergeBranchInteraction = (branch: BranchName) => {
   return mergeSome(branch)
 }
 
+export const useSquashSomeBranchInteraction = () => {
+  const makeSquash = useMakeSquashBranch()
+
+  return (branch: BranchName) =>
+    interaction({
+      action: makeSquash(branch),
+      details: `squash "${branch}" into worktree`,
+    })
+}
+
+export const useSquashBranchInteraction = (branch: BranchName) => {
+  const squashSome = useSquashSomeBranchInteraction()
+
+  return squashSome(branch)
+}
+
 export const useTrackBranchInteraction = (branch: BranchName) => {
   const track = useMakeTrackBranch()(branch)
 
@@ -185,6 +201,7 @@ export const useSingleBranchInteractions = (branch: BranchInfo) => {
   const branchOff = useBranchOffBranchInteraction(branch.name)
   const tag = useTagBranchInteraction(branch.name)
   const merge = useMergeBranchInteraction(branch.name)
+  const squash = useSquashBranchInteraction(branch.name)
   const track = useTrackBranchInteraction(branch.name)
   const deleteInteraction = useDeleteBranchInteraction(branch.name)
   const compare = compareBranchInteraction(branch.name)
@@ -199,7 +216,7 @@ export const useSingleBranchInteractions = (branch: BranchInfo) => {
     createBranchAt,
     branchOff,
     tag,
-    !isCurrentBranch && merge,
+    !isCurrentBranch && [merge, squash],
   )
 
   const forRemote = group(track, branchOff, tag)
