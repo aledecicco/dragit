@@ -3,7 +3,7 @@ use notify::{
     RecommendedWatcher,
 };
 use notify_debouncer_full::{
-    new_debouncer, DebounceEventHandler, DebouncedEvent, Debouncer, RecommendedCache,
+    new_debouncer_opt, DebounceEventHandler, DebouncedEvent, Debouncer, NoCache,
 };
 use std::{
     path::{Path, PathBuf},
@@ -21,7 +21,7 @@ use utils::{
 /// Implementation of [`RepoWatcher`] that uses a debouncer to group events.
 pub struct DebouncedWatcher {
     app_handle: AppHandle,
-    debouncer: Option<Debouncer<RecommendedWatcher, RecommendedCache>>,
+    debouncer: Option<Debouncer<RecommendedWatcher, NoCache>>,
     path: Option<String>,
 }
 
@@ -275,8 +275,14 @@ impl RepoWatcher for DebouncedWatcher {
         if Path::new(repo_path).is_dir() {
             let event_handler = self.get_event_handler(repo_path);
 
-            let mut debouncer = new_debouncer(Duration::from_millis(300), None, event_handler)
-                .or(Err(RepoWatcherError::SetupFailed {}))?;
+            let mut debouncer = new_debouncer_opt::<_, RecommendedWatcher, NoCache>(
+                Duration::from_millis(300),
+                None,
+                event_handler,
+                NoCache,
+                notify::Config::default(),
+            )
+            .or(Err(RepoWatcherError::SetupFailed {}))?;
 
             debouncer
                 .watch(&PathBuf::from(repo_path), notify::RecursiveMode::Recursive)

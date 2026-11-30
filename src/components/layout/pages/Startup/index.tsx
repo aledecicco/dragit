@@ -9,6 +9,7 @@ import { useQueryCurrentDir } from '@/api/queries/currentDir'
 import { useQueryStorage } from '@/api/queries/storage'
 import { FilePath } from '@/common/File/Path'
 import {
+  useOpenAnotherFolderInteraction,
   useOpenFolderInteraction,
   useOpenSomeRecentFolderInteraction,
 } from '@/interactions/folder'
@@ -16,7 +17,7 @@ import {
   useCloneRepositoryInteraction,
   useInitRepositoryInteraction,
 } from '@/interactions/repository'
-import { ActionButton } from '@/lib/ActionButton'
+import { ActionButton, type AnyInteraction } from '@/lib/ActionButton'
 import { interaction } from '@/lib/ActionButton/utils'
 import { DecoratedButton } from '@/lib/DecoratedButton'
 import { QueryLoader } from '@/lib/QueryLoader'
@@ -31,6 +32,7 @@ import { cn, propsWithCn } from '@/utils/styles'
  */
 const StartupPage = () => {
   const currentDirQuery = useQueryCurrentDir()
+  const openFolder = useOpenFolderInteraction()
 
   return (
     <QueryLoader
@@ -67,7 +69,10 @@ const StartupPage = () => {
                 Open a folder to get started.
               </p>
 
-              <OpenFolderButton withRecentsMenu={false} />
+              <OpenFolderButton
+                openFolder={openFolder}
+                withRecentsMenu={false}
+              />
 
               <RecentFolders />
             </StartupPageInner>
@@ -84,6 +89,7 @@ const InFolder = (props: { currentDir: CurrentDirInfo }) => {
   const { currentDir } = props
 
   const initRepository = useInitRepositoryInteraction()
+  const openAnotherFolder = useOpenAnotherFolderInteraction()
   const cloneRepository = useCloneRepositoryInteraction()
 
   const { filedir, filename } = getPathLocation(currentDir.path)
@@ -131,7 +137,10 @@ const InFolder = (props: { currentDir: CurrentDirInfo }) => {
           </>
         )}
 
-        <OpenFolderButton emphasized={!canInit} />
+        <OpenFolderButton
+          openFolder={openAnotherFolder}
+          emphasized={!canInit}
+        />
       </div>
     </StartupPageInner>
   )
@@ -241,16 +250,19 @@ const RecentFolderButton = (props: { folder: string }) => {
 }
 
 const OpenFolderButton = (props: {
+  openFolder: AnyInteraction
   withRecentsMenu?: boolean
   emphasized?: boolean
 }) => {
-  const { withRecentsMenu = true, emphasized = true } = props
+  const { openFolder, withRecentsMenu = true, emphasized = true } = props
 
-  const openFolder = useOpenFolderInteraction()
   const openRecentFolder = useOpenSomeRecentFolderInteraction()
 
+  const currentDirQuery = useQueryCurrentDir()
   const storageQuery = useQueryStorage()
-  const recentFolders = storageQuery.data?.recentFolders ?? []
+  const recentFolders = (storageQuery.data?.recentFolders ?? []).filter(
+    (folder) => folder !== currentDirQuery.data?.path,
+  )
 
   return (
     <ActionButton

@@ -1,6 +1,7 @@
 import {
   useChangeCurrentFolder,
   useMakeOpenRecentFolder,
+  useOpenAnotherFolder,
   useOpenFolder,
 } from '@/api/mutations/openFolder'
 import { interaction } from '@/lib/ActionButton/utils'
@@ -19,6 +20,16 @@ export const useOpenFolderInteraction = () => {
     action: openFolder,
     argsRequester: chooseFolderArgsRequester,
     details: 'open folder',
+  })
+}
+
+export const useOpenAnotherFolderInteraction = () => {
+  const openAnotherFolder = useOpenAnotherFolder()
+
+  return interaction({
+    action: openAnotherFolder,
+    argsRequester: chooseFolderArgsRequester,
+    details: 'open another folder',
   })
 }
 

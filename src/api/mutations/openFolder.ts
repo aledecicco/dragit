@@ -41,6 +41,24 @@ const useOpenFolder = (): Action<string> => {
   }
 }
 
+const useOpenAnotherFolder = (): Action<string> => {
+  const openFolder = useMutation(openFolderMutation)
+
+  return {
+    id: { key: 'open_folder' },
+    run: async (newPath) => {
+      await openFolder.mutateAsync({ newPath })
+    },
+    label: {
+      idle: 'Choose another folder',
+      running: 'Opening folder',
+      success: 'New folder opened',
+      error: 'Failed to open folder',
+    },
+    Glyph: IconFolderOpen,
+  }
+}
+
 const useChangeCurrentFolder = (): Action<string> => {
   const openFolder = useMutation(openFolderMutation)
   const currentDirQuery = useQueryCurrentDir()
@@ -86,6 +104,7 @@ const useOpenRecentFolder = (folder: string): Action => {
 
 export {
   useOpenFolder,
+  useOpenAnotherFolder,
   useChangeCurrentFolder,
   useMakeOpenRecentFolder,
   useOpenRecentFolder,

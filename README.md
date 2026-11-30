@@ -176,11 +176,28 @@ Here are a few:
 
 ## Installation
 
-Download the latest release for your platform from the [Releases page](https://github.com/aledecicco/dragit/releases). Installers are provided for macOS, Windows, and Linux.
+Download the latest release for your platform from the [Releases page](https://github.com/aledecicco/dragit/releases).
 
-The app includes a built-in auto-updater, so future updates install automatically once you're on a release build.
 
 Git must be installed and available on the `PATH` as the `git` command. Version `2.51.0` or later is recommended.
+
+| Platform                  | File                                                                 |
+|---------------------------|----------------------------------------------------------------------|
+| **macOS (Apple Silicon)** | `Dragit_<version>_aarch64.dmg`                                       |
+| **macOS (Intel)**         | `Dragit_<version>_x64.dmg`                                           |
+| **Windows**               | `Dragit_<version>_x64-setup.exe` or `Dragit_<version>_x64_en-US.msi` |
+| **Linux (portable)**      | `Dragit_<version>_amd64.AppImage`                                    |
+| **Debian / Ubuntu**       | `Dragit_<version>_amd64.deb`                                         |
+| **Fedora / RHEL**         | `Dragit-<version>-1.x86_64.rpm`                                      |
+| **Arch**                  | `Dragit_<version>_arch.PKGBUILD` and `Dragit_<version>_arch.install` |
+
+- **macOS**: if you're told the app can't be opened, go to **System Settings → Privacy & Security** and click **Open Anyway**. If it says the app is damaged, run `xattr -cr /Applications/Dragit.app` in a terminal.
+- **Windows**: if SmartScreen shows "Windows protected your PC", click **More info → Run anyway**.
+- **Linux**: make the AppImage executable with `chmod +x Dragit_*.AppImage` before running it.
+
+On Arch, download both Arch files into an empty folder, rename them to `PKGBUILD` and `dragit.install`, and run `makepkg -si`.
+
+The app includes a built-in auto-updater, so future updates install automatically once you're on a release build.
 
 ### Building from source
 
