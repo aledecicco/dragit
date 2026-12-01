@@ -99,8 +99,8 @@ const getDefaultBase = (
 const chooseBase = (
   reference: Reference,
   upstream: Upstream | undefined,
-  branches: BranchInfo[],
-  tags: TagInfo[],
+  branchNames: Set<RefName>,
+  tagNames: Set<RefName>,
 ): Reference | null | undefined => {
   const prevBase = getCurrentRepositoryStorage()?.branchBases.get(
     reference.refName,
@@ -113,12 +113,14 @@ const chooseBase = (
 
   let newBase: Reference | undefined =
     // First check if there's an override set in the store.
-    validateBase(prevBase, upstream, branches, tags) ? prevBase : undefined
+    validateBase(prevBase, upstream, branchNames, tagNames)
+      ? prevBase
+      : undefined
 
   if (!newBase) {
     // Otherwise find a default.
     const defaultBase = getDefaultBase(reference, upstream)
-    if (validateBase(defaultBase, upstream, branches, tags)) {
+    if (validateBase(defaultBase, upstream, branchNames, tagNames)) {
       newBase = defaultBase
     }
   }
@@ -133,8 +135,8 @@ const chooseBase = (
 const validateBase = (
   base: Reference | undefined,
   upstream: Upstream | undefined,
-  branches: BranchInfo[],
-  tags: TagInfo[],
+  branchNames: Set<RefName>,
+  tagNames: Set<RefName>,
 ) => {
   return match(base)
     .with({ type: 'commit' }, () => true)
@@ -142,14 +144,14 @@ const validateBase = (
       { type: 'branch' },
       (branchRef) =>
         // If the reference is a branch, it must exist in order to be used as a base.
-        branches.some((branch) => branch.name === branchRef.refName) ||
+        branchNames.has(branchRef.refName) ||
         // But allow the upstream reference to be used as a base even if it's not in the list of branches.
         (!!upstream &&
           getUpstreamReference(upstream).refName === branchRef.refName),
     )
     .with({ type: 'tag' }, (tagRef) =>
       // If the reference is a tag, it must exist in order to be used as a base.
-      tags.some((tag) => tag.name === tagRef.refName),
+      tagNames.has(tagRef.refName),
     )
     .with(undefined, () => true)
     .exhaustive()
@@ -211,14 +213,18 @@ const computeBases = (
     return
   }
 
+  // Sets make validating each base O(1); repos can have tens of thousands of refs.
+  const branchNames = new Set<RefName>(branches.map((branch) => branch.name))
+  const tagNames = new Set<RefName>(tags.map((tag) => tag.name))
+
   const newBases = new Map<RefName, Reference | null>()
 
   for (const branch of branches) {
     const base = chooseBase(
       { type: 'branch', refName: branch.name },
       upstreams.get(branch.name),
-      branches,
-      tags,
+      branchNames,
+      tagNames,
     )
 
     if (base !== undefined) {
@@ -227,7 +233,7 @@ const computeBases = (
   }
 
   if (currentRef?.type === 'commit') {
-    const base = chooseBase(currentRef, undefined, branches, tags)
+    const base = chooseBase(currentRef, undefined, branchNames, tagNames)
 
     if (base !== undefined) {
       newBases.set(currentRef.refName, base)

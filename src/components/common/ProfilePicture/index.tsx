@@ -75,7 +75,13 @@ const ProfilePicture = (props: ProfilePictureProps) => {
           className={cn('size-full')}
         />
       ) : (
-        <Icon Glyph={IconUserFilled} className={cn('size-full p-0.5')} />
+        <Icon
+          Glyph={IconUserFilled}
+          className={cn('size-full p-0.5')}
+          containerProps={{
+            className: cn('size-full grid-cols-1 grid-rows-1'),
+          }}
+        />
       )}
     </div>
   )

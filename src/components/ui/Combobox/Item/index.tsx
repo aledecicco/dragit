@@ -1,6 +1,7 @@
 import * as Ariakit from '@ariakit/react'
 import { match } from 'ts-pattern'
 
+import { Marquee } from '@/ui/Marquee'
 import { cn } from '@/utils/styles'
 import type { Size } from '@/utils/types'
 
@@ -46,11 +47,13 @@ const ComboboxItem = (props: ComboboxItemProps) => {
       }
     >
       {children ?? (
-        <Ariakit.ComboboxItemValue
-          className={cn(
-            '*:data-user-value:font-bold *:data-user-value:text-light-50',
-          )}
-        />
+        <Marquee reverse={false}>
+          <Ariakit.ComboboxItemValue
+            className={cn(
+              '*:data-user-value:font-bold *:data-user-value:text-light-50',
+            )}
+          />
+        </Marquee>
       )}
     </Ariakit.SelectItem>
   )

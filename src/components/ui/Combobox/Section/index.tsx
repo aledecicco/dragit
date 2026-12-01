@@ -1,7 +1,10 @@
 import { type ReactNode, useDeferredValue, useEffect } from 'react'
 import * as Ariakit from '@ariakit/react'
+import { defaultRangeExtractor } from '@tanstack/react-virtual'
 import { matchSorter } from 'match-sorter'
+import { match } from 'ts-pattern'
 
+import { VirtualizedDiv } from '@/lib/VirtualizedDiv'
 import { TabPanel } from '@/ui/Tabs/Panel'
 import { cn, propsWithCn } from '@/utils/styles'
 import type { Size } from '@/utils/types'
@@ -74,16 +77,30 @@ const ComboboxSection = (props: ComboboxSectionProps) => {
   const { search, group } = useComboboxState()
   const deferredSearch = useDeferredValue(search)
 
+  const selectStore = Ariakit.useSelectContext()
+  const selectedValue = Ariakit.useStoreState(selectStore, 'value')
+
   if (group?.name !== name) {
     return undefined
   }
 
   const matchingOptions = matchSorter(options, deferredSearch.trim())
+  const selectedIndex =
+    typeof selectedValue === 'string'
+      ? matchingOptions.indexOf(selectedValue)
+      : -1
+
+  const itemSize = match(size)
+    .with('xs', () => 24)
+    .with('sm', () => 26)
+    .with('md', () => 32)
+    .with('lg', () => 38)
+    .exhaustive()
 
   return (
     <TabPanel tabId={name}>
       <Ariakit.ComboboxList
-        {...propsWithCn(listProps, 'max-h-80 overflow-y-auto')}
+        {...propsWithCn(listProps, 'max-h-80 flex flex-col')}
       >
         {options.length === 0 && !deferredSearch ? (
           loading ? (
@@ -125,15 +142,51 @@ const ComboboxSection = (props: ComboboxSectionProps) => {
           )
         ) : (
           <>
-            {matchingOptions.map((option) => (
-              <ComboboxItem key={option} value={option} size={size}>
-                {renderOption
-                  ? renderOption(option)
-                  : option
-                    ? undefined
-                    : 'Empty'}
-              </ComboboxItem>
-            ))}
+            <VirtualizedDiv
+              items={matchingOptions}
+              itemSize={itemSize}
+              animated={false}
+              itemProps={{
+                className: cn(
+                  '[&:not(:first-child)>*]:rounded-t-none',
+                  '[&:not(:last-child)>*]:rounded-b-none',
+                ),
+              }}
+              className={cn('px-0 min-h-0 shrink')}
+              style={{ height: matchingOptions.length * itemSize }}
+              options={{
+                paddingStart: 0,
+                paddingEnd: 0,
+                gap: 0,
+                getItemKey: (index) => matchingOptions[index],
+                rangeExtractor: (range) => {
+                  const indexes = new Set(defaultRangeExtractor(range))
+
+                  if (range.count > 0) {
+                    indexes.add(0)
+                  }
+
+                  if (selectedIndex >= 0) {
+                    indexes.add(selectedIndex)
+                  }
+
+                  return [...indexes.values()].sort((a, b) => a - b)
+                },
+              }}
+              renderItem={(option) => (
+                <ComboboxItem
+                  value={option}
+                  size={size}
+                  className={cn('h-full flex items-center')}
+                >
+                  {renderOption
+                    ? renderOption(option)
+                    : option
+                      ? undefined
+                      : 'Empty'}
+                </ComboboxItem>
+              )}
+            />
             {noMatches &&
               deferredSearch &&
               !matchingOptions.includes(deferredSearch) &&

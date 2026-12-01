@@ -16,9 +16,15 @@ interface VirtualizedDivItemProps extends ComponentProps<'div'> {
   position: number
 
   /**
-   * Whether to animate the item in when it mounts.
+   * Whether the item is appearing for the first time in the list.
    */
   isNew?: boolean
+
+  /**
+   * Whether the item is animated in when it mounts.
+   * Defaults to true.
+   */
+  animated?: boolean
 }
 
 /**
@@ -27,16 +33,16 @@ interface VirtualizedDivItemProps extends ComponentProps<'div'> {
  * Automatically sets its position and height.
  */
 const VirtualizedDivItem = (props: VirtualizedDivItemProps) => {
-  const { itemSize, position, isNew, ...divProps } = props
+  const { itemSize, position, isNew, animated = true, ...divProps } = props
 
   const divRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    if (isNew && divRef.current) {
+    if (animated && isNew && divRef.current) {
       divRef.current.style.opacity = '0'
       animate(divRef.current, FADE_IN_ANIMATION)
     }
-  }, [isNew])
+  }, [animated, isNew])
 
   return (
     <div
@@ -44,7 +50,7 @@ const VirtualizedDivItem = (props: VirtualizedDivItemProps) => {
       {...propsWithCn(
         divProps,
         'absolute top-0 left-0 w-full',
-        'transition-transform duration-300 ease-out',
+        animated && 'transition-transform duration-300 ease-out',
       )}
       style={{
         transform: `translateY(${position}px)`,

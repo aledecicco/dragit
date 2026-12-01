@@ -117,14 +117,17 @@ impl CmdGit {
         I: IntoIterator<Item = &'a str> + Clone,
     {
         let mut process = self.spawn_and_notify(channel, path, args.clone())?;
-        let stdout = process.stdout.ok_or(GitError::GetCommandOutputFailed {
-            command: format!("git {}", args.into_iter().collect::<Vec<&str>>().join(" ")),
-            reason: process
-                .stderr
-                .as_mut()
-                .and_then(read_stream)
-                .unwrap_or_else(|| "Unknown error".to_string()),
-        })?;
+        let stdout = process
+            .stdout
+            .take()
+            .ok_or_else(|| GitError::GetCommandOutputFailed {
+                command: format!("git {}", args.into_iter().collect::<Vec<&str>>().join(" ")),
+                reason: process
+                    .stderr
+                    .as_mut()
+                    .and_then(read_stream)
+                    .unwrap_or_else(|| "Unknown error".to_string()),
+            })?;
 
         let reader = BufReader::new(stdout);
         Ok(reader.lines())

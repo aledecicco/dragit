@@ -187,6 +187,12 @@ const ComboboxInner = (props: ComboboxProps) => {
             <Ariakit.Combobox
               placeholder={group ? `Search ${group.name}...` : 'Search...'}
               autoSelect="always"
+              getAutoSelectId={(items) =>
+                // Start on the selected item so the list opens scrolled to it, except during a search.
+                !search && value
+                  ? items.find((item) => item.value === value)?.id
+                  : undefined
+              }
               className={cn(
                 'w-full bg-dark-950/40',
 

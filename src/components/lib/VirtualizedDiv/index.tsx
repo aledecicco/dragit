@@ -40,6 +40,12 @@ interface VirtualizedDivProps<T> extends Partial<ScrollShadowDivProps> {
    * Fallback to display while no items are available.
    */
   fallback?: ReactNode
+
+  /**
+   * Whether items are animated in when they mount.
+   * Defaults to true.
+   */
+  animated?: boolean
 }
 
 /**
@@ -55,6 +61,7 @@ const VirtualizedDiv = <T,>(props: VirtualizedDivProps<T>) => {
     itemSize,
     options,
     fallback,
+    animated = true,
     ...divProps
   } = props
 
@@ -119,6 +126,7 @@ const VirtualizedDiv = <T,>(props: VirtualizedDivProps<T>) => {
                 itemSize={itemSize}
                 position={virtualRow.start}
                 isNew={!seenKeys.current.has(virtualRow.key)}
+                animated={animated}
                 {...itemProps}
               >
                 {renderItem(items[virtualRow.index], virtualRow.index)}
